@@ -18,7 +18,7 @@ pub async fn search(
     State(index): State<Arc<SearchIndex>>,
     Query(params): Query<SearchQuery>,
 ) -> Result<Json<SearchResponse>, AppError> {
-    let query: String = params.q.unwrap();
+    let query: String = params.q.clone().ok_or(AppError::BadRequest("Missing query parameter 'q'"))?;
     let limit = params.limit.unwrap_or(20);
     let hits = index.search(&query);
     let total = hits.len();
