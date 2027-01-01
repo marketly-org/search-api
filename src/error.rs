@@ -10,7 +10,31 @@ use serde_json::json;
 use thiserror::Error;
 
 #[derive(Debug, Error)]
+use axum::http::StatusCode;
+use axum::response::{IntoResponse, Response};
+use serde_json::json;
+
+#[derive(Debug)]
 pub enum AppError {
+    BadRequest(&'static str),
+    InternalError,
+}
+
+impl IntoResponse for AppError {
+    fn into_response(self) -> Response {
+        match self {
+            AppError::BadRequest(message) => {
+                let body = json!({"error": message});
+                (StatusCode::BAD_REQUEST, axum::Json(body)).into_response()
+            }
+            AppError::InternalError => {
+                let body = json!({"error": "Internal server error"});
+                (StatusCode::INTERNAL_SERVER_ERROR, axum::Json(body)).into_response()
+            }
+        }
+    }
+}
+
     #[error("bad request: {0}")]
     BadRequest(String),
 
